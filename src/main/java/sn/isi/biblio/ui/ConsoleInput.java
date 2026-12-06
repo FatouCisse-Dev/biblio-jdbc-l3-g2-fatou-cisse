@@ -21,4 +21,9 @@ public class ConsoleInput {
             }
         }
     }
+
+    public String readOptional(String prompt) {
+        String s = readString(prompt);
+        return s.isEmpty() ? null : s;
+    }
 }
