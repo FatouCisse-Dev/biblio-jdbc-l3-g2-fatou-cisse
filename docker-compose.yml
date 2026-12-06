@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres:15
+    container_name: biblio-db
+    environment:
+      POSTGRES_DB: biblio_l3
+      POSTGRES_USER: biblio
+      POSTGRES_PASSWORD: biblio
+    ports:
+      - "5432:5432"
