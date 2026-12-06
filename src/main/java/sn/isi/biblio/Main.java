@@ -1,23 +1,22 @@
 package sn.isi.biblio;
 
-import sn.isi.biblio.dao.CategoryDao;
-import sn.isi.biblio.dao.CategoryDaoImpl;
-import sn.isi.biblio.model.Category;
+import sn.isi.biblio.dao.BookDao;
+import sn.isi.biblio.dao.BookDaoImpl;
 
 public class Main {
 
     public static void main(String[] args) {
-        CategoryDao dao = new CategoryDaoImpl();
+        BookDao dao = new BookDaoImpl();
 
-        Category c = dao.save(new Category("Test"));
-        System.out.println("Ajoutée : " + c);
+        System.out.println("--- Recherche 'systèmes' ---");
+        dao.findByTitle("systèmes").forEach(System.out::println);
 
-        c.setLabel("Test modifié");
-        System.out.println("Modifiée : " + dao.update(c));
+        System.out.println("--- Page 1 (10 livres) ---");
+        dao.findPage(1, 10).forEach(b -> System.out.println(b.getTitle()));
 
-        dao.findAll().forEach(cat ->
-                System.out.println(cat + " -> " + dao.countBooks(cat.getId()) + " livres"));
+        System.out.println("--- Livre 1 ---");
+        dao.findById(1).ifPresent(System.out::println);
 
-        System.out.println("Supprimée : " + dao.deleteById(c.getId()));
+        System.out.println("Livre 1 a un emprunt en cours ? " + dao.hasActiveLoans(1));
     }
 }
