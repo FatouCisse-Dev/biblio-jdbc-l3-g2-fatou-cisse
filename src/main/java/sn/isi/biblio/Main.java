@@ -1,21 +1,27 @@
 package sn.isi.biblio;
 
-import sn.isi.biblio.service.StatsService;
+import sn.isi.biblio.ui.CategoryMenu;
+import sn.isi.biblio.ui.ConsoleInput;
 
 public class Main {
 
     public static void main(String[] args) {
-        StatsService stats = new StatsService();
+        ConsoleInput in = new ConsoleInput();
+        CategoryMenu categoryMenu = new CategoryMenu(in);
 
-        System.out.println("--- Top 5 livres ---");
-        stats.topBooks().forEach(r -> System.out.println(r.label() + " : " + r.value()));
+        boolean quit = false;
+        while (!quit) {
+            System.out.println("\n===== BIBLIO L3 =====");
+            System.out.println("1. Catégories");
+            System.out.println("0. Quitter");
+            int choice = in.readInt("Votre choix : ");
 
-        System.out.println("--- Emprunts par catégorie ---");
-        stats.loansPerCategory().forEach(r -> System.out.println(r.label() + " : " + r.value()));
-
-        System.out.println("--- Top 5 étudiants ---");
-        stats.topStudents().forEach(r -> System.out.println(r.label() + " : " + r.value()));
-
-        System.out.printf("--- Taux d'occupation : %.1f %% ---%n", stats.occupancyRate());
+            switch (choice) {
+                case 1 -> categoryMenu.show();
+                case 0 -> quit = true;
+                default -> System.out.println("Choix invalide.");
+            }
+        }
+        System.out.println("Au revoir.");
     }
 }
