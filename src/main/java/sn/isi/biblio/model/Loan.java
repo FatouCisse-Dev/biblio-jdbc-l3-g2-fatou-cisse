@@ -1,6 +1,7 @@
 package sn.isi.biblio.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class Loan {
 
@@ -43,6 +44,12 @@ public class Loan {
 
     public int getPenalty() { return penalty; }
     public void setPenalty(int penalty) { this.penalty = penalty; }
+
+    // Jours de retard : jusqu'à la date de retour, ou jusqu'à aujourd'hui si pas encore rendu
+    public long getDaysLate() {
+        LocalDate end = (returnDate != null) ? returnDate : LocalDate.now();
+        return Math.max(0, ChronoUnit.DAYS.between(dueDate, end));
+    }
 
     @Override
     public String toString() {

@@ -1,29 +1,32 @@
 package sn.isi.biblio;
 
-import sn.isi.biblio.dao.AuthorDao;
-import sn.isi.biblio.dao.AuthorDaoImpl;
-import sn.isi.biblio.dao.BookDao;
-import sn.isi.biblio.dao.BookDaoImpl;
-import sn.isi.biblio.dao.StudentDao;
-import sn.isi.biblio.dao.StudentDaoImpl;
+import sn.isi.biblio.exception.BusinessRuleException;
+import sn.isi.biblio.model.Loan;
+import sn.isi.biblio.service.LoanService;
 
 public class Main {
 
     public static void main(String[] args) {
-        AuthorDao authorDao = new AuthorDaoImpl();
-        StudentDao studentDao = new StudentDaoImpl();
-        BookDao bookDao = new BookDaoImpl();
+        LoanService service = new LoanService();
 
-        System.out.println("--- Auteurs contenant 'sem' ---");
-        authorDao.findByName("sem").forEach(System.out::println);
+        System.out.println("--- 1. Emprunt normal (étudiant 1, livre 2) ---");
+        Loan loan = service.borrowBook(1, 2);
+        System.out.println(loan);
 
-        System.out.println("--- Livres de Sembène (auteur 2) ---");
-        bookDao.findByAuthor(2).forEach(b -> System.out.println(b.getTitle()));
+        System.out.println("--- 2. Étudiant 12 en retard : doit être refusé ---");
+        try {
+            service.borrowBook(12, 5);
+        } catch (BusinessRuleException e) {
+            System.out.println("Refusé : " + e.getMessage());
+        }
 
-        System.out.println("--- Étudiant ETU001 ---");
-        studentDao.findByStudentNumber("ETU001").ifPresent(System.out::println);
+        System.out.println("--- 3. Emprunts en retard ---");
+        service.getOverdueLoans().forEach(l ->
+                System.out.println(l.getStudent().getLastName() + " - " + l.getBook().getTitle()
+                        + " : " + l.getDaysLate() + " jours de retard"));
 
-        System.out.println("--- Étudiants contenant 'diop' ---");
-        studentDao.findByName("diop").forEach(System.out::println);
+        System.out.println("--- 4. Retour de l'emprunt " + loan.getId() + " ---");
+        Loan returned = service.returnBook(loan.getId());
+        System.out.println("Rendu le " + returned.getReturnDate() + ", pénalité " + returned.getPenalty());
     }
 }
